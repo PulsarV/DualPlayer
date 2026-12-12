@@ -1,6 +1,6 @@
 # T23 acceptance on the target PC - 2026-12-12 (DRAFT)
 
-> **Чернетка.** Сесія 1 з 4 за [t23-acceptance-run-guide.md](t23-acceptance-run-guide.md). Ще попереду: довгий прогін H.264 і повтор CPU для HEVC, заміри телефоном (сесія 2), L1–L4 і решта розділу 6 (сесія 3), підсумок (сесія 4).
+> **Чернетка.** Сесія 1 з 4 за [t23-acceptance-run-guide.md](t23-acceptance-run-guide.md) (12.12 вдень + повтор CPU для HEVC увечері 12–13.12). Ще попереду: довгий прогін H.264, заміри телефоном (сесія 2), L1–L4 і решта розділу 6 (сесія 3), підсумок (сесія 4).
 
 - PC: Dell OptiPlex 7450 AIO, Intel Core i5-7500, Intel HD Graphics 630, один дисплей 1920×1080 @ 60 Гц, Windows 11 Pro (uk-UA)
 - Збірка: `master` `fdd45ca`, Release, зібрана на ПК; тести на ПК зелені (Core 648, Media 178/18 skipped, Console 152, App 205, Platform.Windows 41/10 skipped, Platform.MacOS 11/8 skipped), 0 попереджень
@@ -16,12 +16,29 @@
 | Measure | Threshold | Measured | Verdict |
 |---|---|---|---|
 | Late + dropped frames | ≤ 1 / min | 0 late, 0 dropped, 0 skipped за 124 хв (124 записи `FrameCounters`) | PASS |
-| CPU average (OS counter) | ≤ 15 % | не записано — див. нижче | NOT MEASURED |
+| CPU average (OS counter) | ≤ 15 % | не записано — див. нижче; повтор увечері | NOT MEASURED |
 | Picture vs due (`PictureTiming`) | — | 7 451 записів, середнє \|err\| 4.2 мс, max 13.3 мс, > 20 мс: 0 | інформативно |
 | Audio drift per output | — | max \|drift\| MOTIF 0.010 мс, JBL 0.018 мс; корекція ≤ 3.7 ppm; underruns 0; device lost 0 | інформативно |
 | Played | — | 02:04:11.5 на обох виходах | — |
 
-**CPU не виміряно.** `typeperf` не стартував: на українській Windows назви лічильників локалізовані («No valid counters»), а класи `Win32_PerfFormattedData_*` у WMI відсутні. Замінено на семплер без лічильників продуктивності (`GetSystemTimes` для загального навантаження + `TotalProcessorTime` процесу `DualPlayer`, 1 с); перевірено на ПК. CPU для HEVC повторити в наступній сесії на тій самій збірці.
+**CPU не виміряно.** `typeperf` не стартував: на українській Windows назви лічильників локалізовані («No valid counters»), а класи `Win32_PerfFormattedData_*` у WMI відсутні. Замінено на семплер без лічильників продуктивності (`GetSystemTimes` для загального навантаження + `TotalProcessorTime` процесу `DualPlayer`, 1 с); перевірено на ПК. CPU повторено ввечері — див. наступний розділ.
+
+## Long run — HEVC repeat for CPU (2 h)
+
+Той самий файл і збірка, 23:04–01:08, `reason end`. Вихід 1 — MOTIF II, доріжка 3 (eng 5.1, найважче декодування); вихід 2 — JBL, доріжка 2 (ukr). Затримка картинки 200 мс. Служба Transmission зупинена з ~7-ї хвилини на прохання власника (до того брала ~0.08 % CPU).
+
+| Measure | Threshold | Measured | Verdict |
+|---|---|---|---|
+| CPU — процес `DualPlayer` (разом із libmpv) | ≤ 15 % of total CPU | середнє **6.4 %**, max 32.3 % (1-секундний пік); 10-хвилинні середні 6.1–7.1 % | PASS, якщо поріг — про програвач |
+| CPU — увесь ПК (`GetSystemTimes`) | ≤ 15 % of total CPU | середнє **17.0 %**, max 60 %; 10-хвилинні середні 16.6–17.6 % | FAIL, якщо поріг — про весь ПК |
+| Late + dropped frames | ≤ 1 / min | 0 late, 0 dropped, 0 skipped за 124 хв | PASS |
+| Picture vs due (`PictureTiming`) | — | 7 451 записів, середнє \|err\| 4.3 мс, max 14.0 мс, > 20 мс: 0 | інформативно |
+| Audio drift per output | — | MOTIF: −8.2 мс один раз на першій секунді, далі ≈ 0; JBL max 0.015 мс; корекція ≤ 2.9 ppm; underruns 0 | інформативно |
+| Start | L1 ≤ 3 s | `CommandToFirstFrame` 6.5 с, `NotLipSynced Command=start AfterCommandMs=7153` | див. Finding 1 |
+
+Розподіл CPU за 15-секундний зріз на 7-й хвилині (4 ядра, % усього CPU): `DualPlayer` 5.4, `audiodg` (аудіорушій Windows, обробляє звук програвача для двох BT-виходів) 3.1, `dwm` (композитор, виводить картинку) 1.6, `System` 0.8, решта < 0.3 кожен; сума видимих процесів 12.2 %. Близько 4.5 % загального навантаження не прив'язані до видимих процесів (переривання/DPC BT і GPU, захищені процеси). Сторонніх «важких» процесів немає.
+
+**Відкрите питання (власник):** spec §6 «≤ 15 % of total CPU» не каже, чиє навантаження міряється — програвача чи всього ПК. Пропозиція: мірою вважати процес `DualPlayer` (6.4 % — PASS), загальне навантаження й внесок `audiodg`/`dwm` (≈ 11 % разом із програвачем) записувати інформативно; після рішення уточнити формулювання spec.
 
 ## Section 6 — automated checks
 
@@ -49,7 +66,8 @@
 
 ## Remaining
 
-- Довгий прогін H.264 (`The.Riverman.2004.1080p.BluRay.DD.2.0.x264`) + повтор CPU для HEVC — та сама збірка `fdd45ca`.
+- Довгий прогін H.264 (`The.Riverman.2004.1080p.BluRay.DD.2.0.x264`) — та сама збірка `fdd45ca`.
+- Рішення власника: чиє навантаження міряє поріг CPU.
 - Сесія 2: заміри lip-sync телефоном (AC-16) до і після зміщень.
 - Сесія 3: L1–L4, повтор e1, файл, пошкоджений посередині (AC-06b), тека з 5000 файлів.
 - Сесія 4: підсумок, вердикт, відновлення налаштувань ПК і прибирання.
