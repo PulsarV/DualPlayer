@@ -1,0 +1,49 @@
+checks start 2026-12-12T14:04:07.6603106+02:00
+--- r1-audio-only: exit 2, window False , 1292 ms
+    args: play D:\DualPlayerTest\click-flash\audio-only.mka --out 1=1
+    | error video.no_picture: 'D:\DualPlayerTest\click-flash\audio-only.mka' has no picture.
+--- r2-no-read-access: exit 4, window False , 1391 ms
+    args: play D:\DualPlayerTest\click-flash\locked.mkv --out 1=1
+    | error playback.file_access_denied: The operating system denied the player access to 'D:\DualPlayerTest\click-flash\locked.mkv'.
+--- r3-screen-9: exit 2, window False , 2302 ms
+    args: play D:\DualPlayerTest\click-flash\click-flash-hevc.mkv --out 1=1 --screen 9
+    | error start.screen_not_found: screen 9 was not found. Connected screens: 1 (1920x1080, main)
+--- r4-libmpv-renamed: exit 2, window False , 2038 ms
+    args: play D:\DualPlayerTest\click-flash\click-flash-hevc.mkv --out 1=1
+    | error mpv.not_found: libmpv was not found; looked in: D:\DualPlayer\src\DualPlayer.App\bin\Release\net10.0\libmpv-2.dll. Install it (brew install mpv / build/fetch-libmpv.ps1).
+    libmpv restored: True
+--- r5-play-without-file: exit 2, window False , 453 ms
+    args: play
+    | error cli.usage: usage: play <file> --out <track>=<device> [--out ...] [--screen <n>]
+--- r6-four-outputs: exit 2, window False , 374 ms
+    args: play D:\DualPlayerTest\click-flash\click-flash-hevc.mkv --out 1=1 --out 1=1 --out 1=1 --out 1=1
+    | error outputs.too_many: at most three --out options are allowed
+    window at 10027 ms after launch; Esc sent
+--- e1-esc-during-start: exit 0, window False , 10281 ms
+    args: play D:\DualPlayerTest\click-flash\click-flash-hevc.mkv --out 1=1
+    | output 1  track 1  device ? /  (Realtek Audio)  type other  reported 0  default 0  offset 0  assumed 0  lag 0
+    | picture   delay 0  screen 1  1920x1080
+    | started   clock 00:00:00.000  first-frame 3.6 s  first-audio 3.5 s
+    | run-summary  file click-flash-hevc.mkv  reason exit
+    | output  device                     played      max_drift_ms  clock_mismatch_ppm  corrections  underruns  device_lost
+    | 1       {0.0.0.00000000}.{6693f5a5-c001-448f-90b4-30291f4e6aa9} 00:00:06.3  0.0           -3.1                0            0          -
+    screen: {X=0,Y=0,Width=1920,Height=1080}
+--- f1-fullscreen-main: exit 0, window False , 8398 ms
+    args: play D:\DualPlayerTest\click-flash\click-flash-hevc.mkv --out 1=1
+    | output 1  track 1  device ? /  (Realtek Audio)  type other  reported 0  default 0  offset 0  assumed 0  lag 0
+    | picture   delay 0  screen 1  1920x1080
+    | started   clock 00:00:00.000  first-frame 3.5 s  first-audio 3.4 s
+    | run-summary  file click-flash-hevc.mkv  reason exit
+    | output  device                     played      max_drift_ms  clock_mismatch_ppm  corrections  underruns  device_lost
+    | 1       {0.0.0.00000000}.{6693f5a5-c001-448f-90b4-30291f4e6aa9} 00:00:04.4  0.0           -2.7                0            0          -
+--- t1-truncated: exit 0, window False , 120255 ms
+    args: play D:\DualPlayerTest\click-flash\truncated-hevc.mkv --out 1=1
+    | output 1  track 1  device ? /  (Realtek Audio)  type other  reported 0  default 0  offset 0  assumed 0  lag 0
+    | picture   delay 0  screen 1  1920x1080
+    | started   clock 00:00:00.000  first-frame 3.5 s  first-audio 3.4 s
+    | run-summary  file truncated-hevc.mkv  reason end
+    | output  device                     played      max_drift_ms  clock_mismatch_ppm  corrections  underruns  device_lost
+    | 1       {0.0.0.00000000}.{6693f5a5-c001-448f-90b4-30291f4e6aa9} 00:00:59.3  0.0           -0.2                0            0          -
+    | [matroska,webm @ 0000012e1effc640] File ended prematurely
+app logs copied: dualplayer-console-20261212.log, dualplayer-20261212.log
+checks end 2026-12-12T14:06:34.7322073+02:00
