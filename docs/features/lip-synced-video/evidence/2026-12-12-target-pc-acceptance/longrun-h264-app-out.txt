@@ -1,0 +1,8 @@
+output 1  track 1  device Headphones (2- MOTIF II A.N.C.)  type bluetooth-headphones  reported 0  default 200  offset 0  assumed 200  lag 0
+output 2  track 3  device Headphones (JBL Tune 520BT)  type bluetooth-headphones  reported 0  default 200  offset 0  assumed 200  lag 0
+picture   delay 200  screen 1  1920x1080
+started   clock 00:00:00.000  first-frame 6.3 s  first-audio 6.0 s 6.1 s
+run-summary  file The.Riverman.2004.1080p.BluRay.DD.2.0.x264-SPiLNO.mkv  reason end
+output  device                     played      max_drift_ms  clock_mismatch_ppm  corrections  underruns  device_lost
+1       {0.0.0.00000000}.{9449c772-0878-4b39-84be-c97c862da0a6} 01:30:19.9  0.0           0.0                 0            0          -
+2       {0.0.0.00000000}.{89a23834-b177-49e8-b3ff-5f3c17d975f3} 01:30:19.9  0.0           0.0                 0            0          -
